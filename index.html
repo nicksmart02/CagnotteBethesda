@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Cagnotte · Équipe Multimédia — Paroisse Bethesda Bè</title>
+  <title>Dons · Équipe Multimédia — Paroisse Bethesda Bè</title>
   <meta name="description" content="Soutenez l'équipe multimédia de la Paroisse Bethesda Bè (Église Méthodiste du Togo) : caméra, micros, éclairage et montage pour porter l'Évangile plus loin." />
-  <meta property="og:title" content="Cagnotte · Équipe Multimédia Bethesda Bè" />
-  <meta property="og:description" content="Aidez-nous à équiper l'équipe multimédia de la paroisse. Don par Flooz, Mixx by Yas, carte, PayPal, virement…" />
+  <meta property="og:title" content="Faire un don · Équipe Multimédia Bethesda Bè" />
+  <meta property="og:description" content="Aidez-nous à équiper l'équipe multimédia de la paroisse. Faites un don par Flooz, Mixx by Yas, virement, transfert ou en espèces." />
   <meta property="og:image" content="assets/logo.png" />
   <meta name="theme-color" content="#14110e" />
   <link rel="icon" href="assets/logo.png" />
@@ -25,6 +25,7 @@
     </a>
     <nav class="nav-links">
       <a href="#mission">Mission</a>
+      <a href="#suivre">Nos réseaux</a>
       <a href="#besoins">Besoins</a>
       <a href="#merci">Merci</a>
       <a href="#faq">FAQ</a>
@@ -37,7 +38,7 @@
     <div class="hero-glow" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div class="hero-text reveal">
-        <span class="rec"><i></i> REC · Cagnotte en cours</span>
+        <span class="rec"><i></i> REC · Dons ouverts</span>
         <h1>Donnons une <em>voix</em> et une <em>image</em> à la Parole.</h1>
         <p class="lead">L'équipe multimédia de la <strong>Paroisse Bethesda Bè</strong> filme, diffuse et partage chaque culte sur TikTok, Facebook et YouTube. Aidez-nous à nous équiper pour porter l'Évangile toujours plus loin.</p>
         <div class="hero-cta">
@@ -47,30 +48,26 @@
         <ul class="pay-strip" aria-label="Moyens de paiement acceptés" id="pay-strip"></ul>
       </div>
 
-      <aside class="progress-card reveal" aria-label="Progression de la cagnotte">
+      <aside class="progress-card reveal" aria-label="Les dons en direct">
         <div class="pc-head">
           <img src="assets/logo.png" alt="" width="56" height="56" />
           <div>
             <p class="eyebrow">Église Méthodiste du Togo</p>
-            <p class="pc-title">Cagnotte Multimédia 2027</p>
+            <p class="pc-title">Dons · Équipe Multimédia</p>
           </div>
         </div>
-        <div class="ring-wrap">
-          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="60" r="52" class="ring-bg" />
-            <circle cx="60" cy="60" r="52" class="ring-fg" id="ring-fg" />
-          </svg>
-          <div class="ring-label"><strong id="pct">0%</strong><span>de l'objectif</span></div>
+        <div class="total-block" id="total-block">
+          <p class="lbl" id="total-label">Total des dons reçus</p>
+          <span class="total" id="total">—</span>
         </div>
-        <div class="pc-amounts">
-          <div><span class="big" id="collected">0</span><small>collectés</small></div>
-          <div class="right"><span id="goal">0</span><small>objectif</small></div>
-        </div>
-        <div class="bar"><span id="bar"></span></div>
         <div class="pc-stats">
-          <div><strong id="donors">0</strong><small>donateurs</small></div>
-          <div><strong id="days">0</strong><small>jours restants</small></div>
-          <div><strong id="remaining">0</strong><small>reste à financer</small></div>
+          <div><strong id="donors">—</strong><small>donateurs</small></div>
+          <div><strong id="nb-methods">—</strong><small>moyens de paiement</small></div>
+          <div><strong id="min-don">—</strong><small>don minimum</small></div>
+        </div>
+        <div class="recent">
+          <p class="lbl"><i class="live" aria-hidden="true"></i> Derniers dons</p>
+          <ul id="recent"></ul>
         </div>
       </aside>
     </div>
@@ -97,6 +94,15 @@
           <h3>Soutenir la louange</h3>
           <p>Un son et une image de qualité pour la chorale, les événements et les grandes fêtes de la paroisse.</p>
         </article>
+      </div>
+
+      <div class="social" id="suivre">
+        <div class="social-intro">
+          <p class="kicker">Suivez notre travail</p>
+          <h3>Découvrez ce que nous produisons déjà</h3>
+          <p>Abonnez-vous, likez et partagez : c'est aussi une belle façon de soutenir l'équipe.</p>
+        </div>
+        <div class="social-links" id="social-links"></div>
       </div>
     </div>
   </section>
@@ -126,13 +132,13 @@
         <!-- Étape 1 -->
         <div class="panel" data-step="1">
           <h3 class="panel-title">Combien souhaitez-vous donner ?</h3>
-          <div class="amounts" id="amounts" role="radiogroup" aria-label="Montant"></div>
           <label class="field custom-amount">
-            <span>Autre montant</span>
+            <span>Montant de votre don</span>
             <div class="input-suffix">
-              <input type="number" id="custom-amount" min="100" step="100" inputmode="numeric" placeholder="Ex : 15 000" />
+              <input type="number" id="custom-amount" min="1000" step="1" inputmode="numeric" placeholder="Saisissez votre montant" aria-describedby="amount-hint" />
               <em>FCFA</em>
             </div>
+            <small class="hint" id="amount-hint" aria-live="polite"></small>
           </label>
           <div class="grid-2">
             <label class="field">
@@ -176,6 +182,8 @@
           </div>
         </div>
       </div>
+      <aside class="cash-card" id="cash-card"></aside>
+
       <p class="secure">🔒 Aucun paiement n'est encaissé par ce site : vous payez directement sur le compte de la paroisse via l'opérateur de votre choix.</p>
     </div>
   </section>
@@ -183,7 +191,7 @@
   <!-- ===================== MERCI ===================== -->
   <section class="section section-soft" id="merci">
     <div class="container">
-      <p class="kicker">Mur des remerciements</p>
+      <p class="kicker">Mur des remerciements <span class="live-tag"><i class="live" aria-hidden="true"></i> en direct</span></p>
       <h2 class="h2">Merci à vous qui avez déjà donné 🧡</h2>
       <div class="wall" id="wall"></div>
     </div>
@@ -197,23 +205,23 @@
       <div class="faq">
         <details>
           <summary>Mon don est-il bien reçu par la paroisse ?</summary>
-          <p>Oui. Vous envoyez l'argent directement sur les comptes de l'équipe (Flooz, Mixx by Yas, banque…). Envoyez ensuite la capture de votre reçu par WhatsApp : le trésorier vous confirme la réception et met à jour la cagnotte.</p>
+          <p>Oui. Vous envoyez l'argent directement sur les comptes de l'équipe (Flooz, Mixx by Yas, banque…). Envoyez ensuite la capture de votre reçu par WhatsApp : dès que le trésorier a vérifié le paiement, votre don apparaît sur le mur des remerciements.</p>
         </details>
         <details>
           <summary>Je suis à l'étranger, comment donner ?</summary>
-          <p>Utilisez PayPal, la carte bancaire, un virement international ou un transfert Western Union / RIA / MoneyGram. Les informations s'affichent à l'étape 3.</p>
+          <p>Utilisez un virement bancaire international ou un transfert Western Union / RIA / MoneyGram. Les informations s'affichent à l'étape 3.</p>
         </details>
         <details>
           <summary>Y a-t-il des frais ?</summary>
           <p>Les opérateurs mobiles et les services de transfert peuvent appliquer leurs propres frais d'envoi. La paroisse ne prend aucune commission.</p>
         </details>
         <details>
-          <summary>Que se passe-t-il si l'objectif est dépassé ?</summary>
-          <p>Le surplus servira à l'entretien du matériel, aux abonnements (stockage, logiciels de montage) et aux prochains projets de l'équipe multimédia.</p>
+          <summary>À quoi servent les dons ?</summary>
+          <p>À équiper l'équipe multimédia (caméra, micros, éclairage, ordinateur de montage…), puis à entretenir le matériel, payer les abonnements (stockage, logiciels) et financer les prochains projets de l'équipe.</p>
         </details>
         <details>
           <summary>Puis-je donner en espèces ?</summary>
-          <p>Bien sûr ! Remettez votre don à l'équipe multimédia à la paroisse, après le culte du dimanche. Un reçu vous sera remis.</p>
+          <p>Bien sûr ! Rencontrez directement le trésorier du groupe multimédia à la paroisse : ses coordonnées sont indiquées juste sous le formulaire de don.</p>
         </details>
       </div>
     </div>
@@ -226,10 +234,13 @@
         <img src="assets/logo.png" alt="" width="64" height="64" />
         <span><strong>Paroisse Bethesda Bè</strong><small>Église Méthodiste du Togo · Lomé</small></span>
       </div>
+      <div class="footer-mid">
       <blockquote>« Que tout ce qui respire loue l'Éternel ! »<cite>Psaume 150:6</cite></blockquote>
+        <div class="footer-social" id="footer-social" aria-label="Nos réseaux sociaux"></div>
+      </div>
       <div class="footer-actions">
         <a class="btn btn-primary" href="#don">Faire un don</a>
-        <button class="btn btn-ghost" data-share>Partager la cagnotte</button>
+        <button class="btn btn-ghost" data-share>Partager le site</button>
       </div>
     </div>
     <p class="copy">© <span id="year"></span> Équipe Multimédia · Paroisse Bethesda Bè</p>

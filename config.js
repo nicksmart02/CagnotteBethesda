@@ -1,31 +1,45 @@
 /* =========================================================================
-   CONFIGURATION DE LA CAGNOTTE
+   CONFIGURATION DU SITE DE DONS
    -------------------------------------------------------------------------
    C'est le SEUL fichier à modifier pour mettre à jour le site :
-   numéros, objectif, montant collecté, liste des donateurs, etc.
+   numéros, trésorier, réseaux, mur des remerciements, etc.
    Les valeurs marquées  ⚠️ À REMPLACER  sont des exemples.
    ========================================================================= */
 
-window.CAGNOTTE = {
+window.DONS = {
   // ---- Informations générales ------------------------------------------
   titre: "Équipe Multimédia",
   paroisse: "Paroisse Bethesda Bè",
   eglise: "Église Méthodiste du Togo",
   devise: "FCFA",
 
-  // ---- Objectif & progression (à mettre à jour à la main) ---------------
-  objectif: 2500000,          // montant visé en FCFA
-  collecte: 685000,           // ⚠️ À REMPLACER : montant déjà reçu
-  nombreDonateurs: 37,        // ⚠️ À REMPLACER
-  dateFin: "2027-02-28",      // date de clôture (AAAA-MM-JJ)
+  // ---- Mur des remerciements automatique (Google Sheets) -----------------
+  // Collez ici l'URL de l'application web Google Apps Script (elle finit par
+  // "/exec"). Voir google-apps-script/INSTALLATION.md.
+  // Tant que c'est vide, le mur affiche seulement la liste "donateurs" plus bas.
+  urlDons: "",
+  dureeAffichageJours: 30,    // durée d'affichage d'un don sur le mur
+  actualisationSecondes: 120, // le mur se recharge tout seul toutes les 2 min
 
   // ---- Contact pour confirmer un don (WhatsApp, format international) ---
   whatsapp: "22892502272",    // ⚠️ À REMPLACER : sans "+" ni espaces
-  nomTresorier: "Trésorier de l'équipe multimédia", // ⚠️ nom affiché
 
-  // ---- Montants proposés -------------------------------------------------
-  montants: [1000, 2000, 5000, 10000, 25000, 50000, 100000],
-  montantParDefaut: 5000,
+  // ---- Trésorier (pour les dons en espèces) ------------------------------
+  tresorier: {
+    nom: "",        // ⚠️ À COMPLÉTER : ex. "Frère Koffi A."
+    telephone: "",  // ⚠️ À COMPLÉTER : ex. "+228 90 00 00 00"
+  },
+
+  // ---- Réseaux sociaux de l'équipe ----------------------------------------
+  reseaux: {
+    tiktok:   "https://vt.tiktok.com/ZSGMMDbQM/",
+    youtube:  "https://youtube.com/@ujmbethesda-emt?si=x8B4QZdSrRDACNSZ",
+    facebook: "https://www.facebook.com/share/r/1DjpnBiwno/",
+  },
+
+  // ---- Montant du don ------------------------------------------------------
+  // Le donateur tape lui-même son montant ; voici le minimum accepté.
+  montantMinimum: 1000,
 
   // ---- Ce que la cagnotte va financer ------------------------------------
   besoins: [
@@ -37,7 +51,7 @@ window.CAGNOTTE = {
   ],
 
   // ---- Moyens de paiement -----------------------------------------------
-  // type : "mobile" | "lien" | "banque" | "transfert" | "especes"
+  // type : "mobile" | "banque" | "transfert"
   // Mettez  actif: false  pour masquer un moyen de paiement.
   paiements: [
     {
@@ -55,18 +69,6 @@ window.CAGNOTTE = {
       ussd: "*145#",
     },
     {
-      id: "carte", actif: true, type: "lien",
-      nom: "Carte bancaire", sous: "Visa · Mastercard", couleur: "#1f2937",
-      // Lien de paiement (FedaPay, CinetPay, PayDunya, Stripe…). Laissez vide
-      // tant qu'il n'existe pas : le site proposera PayPal à la place.
-      lien: "",
-    },
-    {
-      id: "paypal", actif: true, type: "lien",
-      nom: "PayPal", sous: "Diaspora & international", couleur: "#003087",
-      lien: "https://www.paypal.me/VOTRE-COMPTE", // ⚠️ À REMPLACER
-    },
-    {
       id: "virement", actif: true, type: "banque",
       nom: "Virement bancaire", sous: "RIB / IBAN", couleur: "#0f766e",
       banque: "Nom de la banque",          // ⚠️ À REMPLACER
@@ -80,20 +82,15 @@ window.CAGNOTTE = {
       beneficiaire: "Nom complet du bénéficiaire", // ⚠️ À REMPLACER
       ville: "Lomé, Togo",
     },
-    {
-      id: "especes", actif: true, type: "especes",
-      nom: "Espèces", sous: "À la paroisse", couleur: "#6d28d9",
-      lieu: "Paroisse Bethesda Bè, Lomé — auprès de l'équipe multimédia après le culte du dimanche.",
-    },
   ],
 
-  // ---- Mur des remerciements (les plus récents en premier) --------------
+  // ---- Dons ajoutés à la main sur le mur ---------------------------------
+  // (en plus de ceux validés dans la Google Sheet)
+  // - montant: null        → aucune somme affichée
+  // - paroisse: true       → logo de la paroisse à la place des initiales
+  // - permanent: true      → reste toujours affiché
+  // - date: "AAAA-MM-JJ"   → sinon, affiché pendant 30 jours à partir de cette date
   donateurs: [
-    { nom: "Famille A.", montant: 50000, message: "Que Dieu bénisse ce ministère !" },
-    { nom: "Anonyme", montant: 10000, message: "" },
-    { nom: "Komi D.", montant: 25000, message: "Pour que la Parole aille plus loin." },
-    { nom: "Groupe des jeunes", montant: 100000, message: "Fiers de notre équipe multimédia 🙌" },
-    { nom: "Ama K.", montant: 5000, message: "Courage à toute l'équipe." },
-    { nom: "Anonyme", montant: 20000, message: "" },
+    { nom: "Contribution de la paroisse pour achats de matériels", montant: null, message: "", paroisse: true, permanent: true },
   ],
 };

@@ -1,23 +1,23 @@
-/* Cagnotte — Équipe Multimédia · Paroisse Bethesda Bè
+/* Dons — Équipe Multimédia · Paroisse Bethesda Bè
    Logique du site. Les données sont dans config.js. */
 (() => {
   "use strict";
-  const C = window.CAGNOTTE;
+  const C = window.DONS;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const EUR_RATE = 655.957; // parité fixe FCFA (XOF) ↔ euro
 
   const fmt = (n) => new Intl.NumberFormat("fr-FR").format(Math.round(n));
   const fcfa = (n) => `${fmt(n)} ${C.devise}`;
-  const eur = (n) => (n / EUR_RATE).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const methods = C.paiements.filter((m) => m.actif !== false);
   const state = {
-    amount: C.montantParDefaut,
+    amount: 0,
     method: null,
-    ref: "BB-" + Math.random().toString(36).slice(2, 7).toUpperCase(),
+    ref: "",
+    refKey: "",
   };
+  const newRef = () => "BB-" + Math.random().toString(36).slice(2, 7).toUpperCase();
 
   /* ---------- Icônes ---------- */
   const ICONS = {
@@ -29,7 +29,7 @@
   };
   const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ICONS.camera}</svg>`;
 
-  const BADGE = { flooz: "FL", mixx: "MX", carte: "CB", paypal: "PP", virement: "🏦", transfert: "⇄", especes: "💵" };
+  const BADGE = { flooz: "FL", mixx: "MX", virement: "🏦", transfert: "⇄" };
   const isLight = (hex) => {
     const h = hex.replace("#", "");
     const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -37,24 +37,7 @@
   };
   const logo = (m) => `<span class="logo${isLight(m.couleur) ? " light" : ""}" style="--c:${m.couleur}">${BADGE[m.id] || esc(m.nom.slice(0, 2).toUpperCase())}</span>`;
 
-  /* ---------- Progression ---------- */
-  function renderProgress() {
-    const pct = Math.min(100, (C.collecte / C.objectif) * 100);
-    const end = new Date(C.dateFin + "T23:59:59");
-    const days = Math.max(0, Math.ceil((end - new Date()) / 864e5));
-    $("#goal").textContent = fcfa(C.objectif);
-    $("#donors").textContent = fmt(C.nombreDonateurs);
-    $("#days").textContent = fmt(days);
-    $("#remaining").textContent = fmt(Math.max(0, C.objectif - C.collecte));
-
-    const circ = 2 * Math.PI * 52;
-    requestAnimationFrame(() => setTimeout(() => {
-      $("#ring-fg").style.strokeDashoffset = circ * (1 - pct / 100);
-      $("#bar").style.width = pct + "%";
-    }, 250));
-    countUp($("#collected"), C.collecte, (v) => fcfa(v));
-    countUp($("#pct"), pct, (v) => Math.round(v) + "%");
-  }
+  /* ---------- Compteur animé ---------- */
   function countUp(el, to, f) {
     const t0 = performance.now(), dur = 1800;
     const step = (t) => {
@@ -77,43 +60,174 @@
       <span class="price">${fcfa(b.prix)}</span>
     </article>`).join("");
 
-  /* ---------- Mur des remerciements ---------- */
-  $("#wall").innerHTML = C.donateurs.map((d) => {
+  /* ---------- Réseaux sociaux ---------- */
+  const SOCIAL = {
+    tiktok: {
+      nom: "TikTok", desc: "Teasers, invitations et moments forts", cta: "Voir sur TikTok",
+      svg: '<path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03a10.4 10.4 0 0 1-5.82-1.9c-.01 2.92.01 5.84-.02 8.75a7.6 7.6 0 0 1-1.35 3.94 7.5 7.5 0 0 1-5.91 3.21 7.4 7.4 0 0 1-4.08-1.03A7.6 7.6 0 0 1 1.6 17.25c-.02-.5-.03-1-.01-1.49a7.6 7.6 0 0 1 8.73-6.68c.02 1.48-.04 2.96-.04 4.44a3.4 3.4 0 0 0-4.38 2.12c-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87a3.3 3.3 0 0 0 2.77-1.61c.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z"/>',
+    },
+    youtube: {
+      nom: "YouTube", desc: "Cultes, prédications et louanges", cta: "Voir la chaîne",
+      svg: '<path fill-rule="evenodd" d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8ZM10 15.1V8.9l5.2 3.1Z"/>',
+    },
+    facebook: {
+      nom: "Facebook", desc: "Directs, vidéos et actualités", cta: "Voir sur Facebook",
+      svg: '<path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07Z"/>',
+    },
+  };
+  const socials = Object.entries(C.reseaux || {}).filter(([k, url]) => url && SOCIAL[k]);
+  const sIcon = (k) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SOCIAL[k].svg}</svg>`;
+  $("#social-links").innerHTML = socials.map(([k, url]) => `
+    <a class="s-card s-${k} reveal" href="${esc(url)}" target="_blank" rel="noopener">
+      <span class="s-icon">${sIcon(k)}</span>
+      <span class="s-text"><strong>${SOCIAL[k].nom}</strong><small>${SOCIAL[k].desc}</small></span>
+      <span class="s-cta">${SOCIAL[k].cta} <span aria-hidden="true">↗</span></span>
+    </a>`).join("");
+  $("#footer-social").innerHTML = socials.map(([k, url]) =>
+    `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${SOCIAL[k].nom}" title="${SOCIAL[k].nom}">${sIcon(k)}</a>`).join("");
+
+  /* ---------- Dons en espèces : trésorier ---------- */
+  const T = C.tresorier || {};
+  const tNom = (T.nom || "").trim(), tTel = (T.telephone || "").trim();
+  const tDigits = tTel.replace(/[^\d+]/g, "");
+  $("#cash-card").innerHTML = `
+    <div class="cash-icon" aria-hidden="true">💵</div>
+    <div class="cash-text">
+      <h3>Vous préférez donner en espèces ?</h3>
+      <p>Rencontrez directement le <strong>trésorier du groupe multimédia</strong> à la paroisse : il vous remettra un reçu.</p>
+    </div>
+    <div class="cash-contact">
+      <span class="cash-name">${esc(tNom || "Trésorier du groupe")}</span>
+      ${tTel ? `<a class="cash-tel" href="tel:${esc(tDigits)}">📞 ${esc(tTel)}</a>` : `<span class="cash-tel muted">Numéro bientôt disponible</span>`}
+    </div>`;
+
+  /* ---------- Mur des remerciements (mise à jour automatique) ---------- */
+  const JOURS = C.dureeAffichageJours || 30;
+  const DUREE = JOURS * 864e5;
+  const MIN = C.montantMinimum || 1000;
+  const ts = (d) => (d ? Date.parse(d) || 0 : 0);
+  const recent = (d) => Date.now() - ts(d.date) < DUREE;
+  $("#nb-methods").textContent = methods.length;
+  $("#min-don").textContent = fmt(MIN);
+
+  let remote = { dons: [], total: 0, nombre: 0 };
+  let lastWall = "", lastTotal = -1;
+  const seen = new Set();
+
+  function relTime(iso) {
+    const d = Math.floor((Date.now() - ts(iso)) / 864e5);
+    return d <= 0 ? "aujourd'hui" : d === 1 ? "hier" : `il y a ${d} jours`;
+  }
+  function wallEntries() {
+    const manuels = (C.donateurs || []).filter((d) => d.permanent || (d.date && recent(d)));
+    const enLigne = remote.dons.filter(recent);
+    return [...manuels, ...enLigne].sort((a, b) =>
+      (b.permanent ? 1 : 0) - (a.permanent ? 1 : 0) || ts(b.date) - ts(a.date));
+  }
+  function card(d) {
     const anon = !d.nom || /^anonyme$/i.test(d.nom);
     const initials = anon ? "♥" : d.nom.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-    return `<article class="thanks reveal">
+    const avatar = d.paroisse
+      ? `<span class="avatar avatar-logo"><img src="assets/logo.png" alt="" width="42" height="42" /></span>`
+      : `<span class="avatar${anon ? " anon" : ""}">${esc(initials)}</span>`;
+    const key = `${d.nom}|${d.montant}|${d.date}`;
+    const isNew = !seen.has(key);
+    seen.add(key);
+    return `<article class="thanks${d.paroisse ? " thanks-paroisse" : ""}${isNew ? " pop" : ""}">
       <header>
-        <span class="avatar${anon ? " anon" : ""}">${esc(initials)}</span>
-        <div><strong>${esc(anon ? "Donateur anonyme" : d.nom)}</strong><span class="amt">${fcfa(d.montant)}</span></div>
+        ${avatar}
+        <div><strong>${esc(anon ? "Donateur anonyme" : d.nom)}</strong>${d.montant ? `<span class="amt">${fcfa(d.montant)}</span>` : ""}</div>
+        ${d.date && !d.permanent ? `<time datetime="${esc(d.date)}">${relTime(d.date)}</time>` : ""}
       </header>
       ${d.message ? `<p>« ${esc(d.message)} »</p>` : ""}
     </article>`;
-  }).join("");
+  }
+  function renderWall() {
+    const list = wallEntries();
+    const sig = JSON.stringify(list);
+    if (sig !== lastWall) {
+      lastWall = sig;
+      $("#wall").innerHTML = list.map(card).join("");
+      const dated = list.filter((d) => d.date && !d.permanent).slice(0, 3);
+      const top = dated.length ? dated : list.slice(0, 2);
+      $("#recent").innerHTML = top.length
+        ? top.map((d) => `<li><span>${esc(!d.nom || /^anonyme$/i.test(d.nom) ? "Donateur anonyme" : d.nom)}</span><em>${d.montant ? fcfa(d.montant) : d.date ? relTime(d.date) : "Merci !"}</em></li>`).join("")
+        : `<li class="empty">Soyez le premier à faire un don 🧡</li>`;
+    }
+    // Statistiques : tous les dons validés (pas seulement ceux affichés).
+    const manuels = C.donateurs || [];
+    const total = remote.total + manuels.reduce((t, d) => t + (+d.montant || 0), 0);
+    $("#donors").textContent = fmt(remote.nombre + manuels.length);
+    if (total !== lastTotal) {
+      const first = lastTotal < 0;
+      lastTotal = total;
+      $("#total-label").textContent = total > 0 ? "Total des dons reçus" : "Chaque don compte";
+      if (total <= 0) $("#total").textContent = "Merci 🙏";
+      else if (first) countUp($("#total"), total, fcfa);
+      else $("#total").textContent = fcfa(total);
+    }
+  }
+  async function loadDons() {
+    if (!C.urlDons) return;
+    try {
+      const url = C.urlDons + (C.urlDons.includes("?") ? "&" : "?") + "t=" + Date.now();
+      const j = await (await fetch(url, { cache: "no-store" })).json();
+      if (j && j.ok) {
+        remote = { dons: Array.isArray(j.dons) ? j.dons : [], total: +j.total || 0, nombre: +j.nombre || 0 };
+        renderWall();
+      }
+    } catch (err) {
+      console.warn("Mur des dons : chargement impossible.", err);
+    }
+  }
+  renderWall();
+  loadDons();
+  if (C.urlDons) {
+    setInterval(loadDons, (C.actualisationSecondes || 120) * 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) loadDons(); });
+  }
+
+  // Le don déclaré est envoyé à la Google Sheet ("à valider" par le trésorier).
+  function declarerDon() {
+    if (!C.urlDons || !state.method) return;
+    const body = JSON.stringify({
+      reference: state.ref,
+      montant: state.amount,
+      moyen: state.method.nom,
+      nom: $("#donor-name").value.trim(),
+      anonyme: $("#anon").checked,
+      message: $("#donor-msg").value.trim(),
+    });
+    const sent = navigator.sendBeacon && navigator.sendBeacon(C.urlDons, new Blob([body], { type: "text/plain;charset=UTF-8" }));
+    if (!sent) fetch(C.urlDons, { method: "POST", mode: "no-cors", body, headers: { "Content-Type": "text/plain;charset=UTF-8" } }).catch(() => {});
+  }
+  $("#wa-confirm").addEventListener("click", () => {
+    declarerDon();
+    toast("Merci 🙏 Votre don apparaîtra sur le mur dès sa confirmation par le trésorier.", 5000);
+  });
 
   /* ---------- Étape 1 : montant ---------- */
-  const amountsEl = $("#amounts");
-  amountsEl.innerHTML = C.montants.map((a) => `
-    <button type="button" class="amount" role="radio" data-amount="${a}" aria-checked="${a === state.amount}">
-      ${fmt(a)}<small>${C.devise} · ≈ ${eur(a)}</small>
-    </button>`).join("");
-
-  amountsEl.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-amount]");
-    if (!b) return;
-    $("#custom-amount").value = "";
-    setAmount(+b.dataset.amount);
-  });
-  $("#custom-amount").addEventListener("input", (e) => {
-    const v = parseInt(e.target.value, 10);
+  const amountInput = $("#custom-amount");
+  amountInput.min = MIN;
+  amountInput.addEventListener("input", () => {
+    const v = parseInt(amountInput.value, 10);
     setAmount(v > 0 ? v : 0);
+  });
+  amountInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && state.amount >= MIN) go(2);
   });
   function setAmount(v) {
     state.amount = v;
-    $$(".amount", amountsEl).forEach((b) => b.setAttribute("aria-checked", +b.dataset.amount === v));
-    $("#sum-1").textContent = v ? fcfa(v) : "—";
-    $('[data-next="2"]').disabled = !(v >= 100);
+    const ok = v >= MIN;
+    const tooLow = v > 0 && !ok;
+    $("#sum-1").textContent = ok ? fcfa(v) : "—";
+    $('[data-next="2"]').disabled = !ok;
+    amountInput.classList.toggle("invalid", tooLow);
+    const hint = $("#amount-hint");
+    hint.classList.toggle("error", tooLow);
+    hint.textContent = tooLow ? `Le montant doit être d'au moins ${fcfa(MIN)}.` : `Montant minimum : ${fcfa(MIN)}`;
   }
-  setAmount(state.amount);
+  setAmount(0);
 
   /* ---------- Étape 2 : moyen de paiement ---------- */
   const methodsEl = $("#methods");
@@ -143,7 +257,7 @@
   function renderInstructions() {
     const m = state.method, a = state.amount;
     const donor = $("#anon").checked ? "" : $("#donor-name").value.trim();
-    let recap = `<p class="lbl">Montant</p><div class="amount-big">${fcfa(a)}</div><p style="margin:.2rem 0 0;color:rgba(255,255,255,.6)">≈ ${eur(a)}</p>`;
+    let recap = `<p class="lbl">Montant</p><div class="amount-big">${fcfa(a)}</div>`;
     let steps = "", extra = "";
 
     switch (m.type) {
@@ -159,30 +273,12 @@
         extra = `<div class="note">Vous êtes sur un autre réseau ? Vous pouvez aussi utiliser l'application ${esc(m.nom)} ou passer par un point de vente agréé.</div>`;
         break;
       }
-      case "lien": {
-        let url = m.lien;
-        if (m.id === "paypal" && url) url = url.replace(/\/$/, "") + "/" + (a / EUR_RATE).toFixed(2) + "EUR";
-        if (url) {
-          recap += copyRow("Référence du don", state.ref, "ref");
-          steps = `
-            <li>Cliquez sur le bouton ci-dessous : vous serez redirigé vers la page de paiement sécurisée ${esc(m.nom)}.<div class="dial"><a class="btn btn-primary btn-sm" href="${esc(url)}" target="_blank" rel="noopener">Payer ${m.id === "paypal" ? eur(a) : fcfa(a)} →</a></div></li>
-            <li>Indiquez la référence <code>${state.ref}</code> dans la note du paiement si possible.</li>
-            <li>Une fois payé, envoyez-nous la confirmation via WhatsApp pour figurer sur le mur des remerciements.</li>`;
-          if (m.id === "paypal") extra = `<div class="note">PayPal ne gère pas le franc CFA : le montant est converti en euros (${eur(a)}). PayPal permet généralement de payer aussi par carte Visa ou Mastercard.</div>`;
-        } else {
-          const pp = methods.find((x) => x.id === "paypal" && x.lien);
-          steps = `<li>Le paiement direct par carte sera bientôt disponible sur ce site.</li>
-            ${pp ? `<li>En attendant, vous pouvez payer par carte via PayPal.<div class="dial"><button type="button" class="btn btn-primary btn-sm" data-switch="paypal">Utiliser PayPal →</button></div></li>` : ""}
-            <li>Vous pouvez aussi choisir Flooz, Mixx by Yas ou un virement bancaire.</li>`;
-        }
-        break;
-      }
       case "banque":
         recap += copyRow("IBAN", m.iban) + copyRow("BIC / SWIFT", m.swift) + copyRow("Motif du virement", state.ref, "ref");
         steps = `
           <li>Depuis votre banque, créez un virement vers <strong>${esc(m.titulaire)}</strong> — ${esc(m.banque)}.</li>
           <li>Copiez l'IBAN et le code BIC/SWIFT ci-contre.</li>
-          <li>Montant : <strong>${fcfa(a)}</strong> (≈ ${eur(a)} depuis l'étranger).</li>
+          <li>Montant : <strong>${fcfa(a)}</strong>.</li>
           <li>Indiquez le motif <code>${state.ref}</code> pour que nous puissions identifier votre don.</li>
           <li>Envoyez l'avis de virement via WhatsApp.</li>`;
         break;
@@ -191,15 +287,8 @@
         steps = `
           <li>Rendez-vous en agence ou sur l'application Western Union, RIA ou MoneyGram.</li>
           <li>Bénéficiaire : <strong>${esc(m.beneficiaire)}</strong> — ${esc(m.ville)}.</li>
-          <li>Montant : <strong>${fcfa(a)}</strong> (≈ ${eur(a)}).</li>
+          <li>Montant : <strong>${fcfa(a)}</strong>.</li>
           <li><strong>Important :</strong> envoyez-nous le code de retrait (MTCN / PIN) via WhatsApp, sinon l'argent ne pourra pas être retiré.</li>`;
-        break;
-      case "especes":
-        recap += `<p class="lbl">Où donner</p><div class="copy-row"><span>${esc(m.lieu)}</span></div>`;
-        steps = `
-          <li>Préparez votre don de <strong>${fcfa(a)}</strong>, idéalement sous enveloppe marquée « Multimédia ».</li>
-          <li>Remettez-le à l'équipe multimédia : ${esc(m.lieu)}</li>
-          <li>Un reçu vous sera remis. Vous pouvez aussi nous prévenir par WhatsApp.</li>`;
         break;
     }
 
@@ -211,7 +300,7 @@
       </div>`;
 
     const lines = [
-      "Bonjour 🙏 Je viens de faire un don à la cagnotte de l'Équipe Multimédia — Paroisse Bethesda Bè.",
+      "Bonjour 🙏 Je viens de faire un don à l'Équipe Multimédia — Paroisse Bethesda Bè.",
       `• Montant : ${fcfa(a)}`,
       `• Moyen : ${m.nom}`,
       `• Nom : ${donor || "Anonyme"}`,
@@ -221,13 +310,17 @@
     lines.push(`• Référence : ${state.ref}`, "", "Je joins la preuve de paiement.");
     const wa = $("#wa-confirm");
     wa.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
-    wa.lastChild.textContent = m.type === "especes" ? " Prévenir l'équipe sur WhatsApp" : " J'ai payé — envoyer la preuve";
   }
 
   /* ---------- Navigation entre étapes ---------- */
   function go(n) {
     if (n === 3 && !state.method) return;
-    if (n === 3) renderInstructions();
+    if (n === 3) {
+      // Une nouvelle référence par don (montant, moyen ou nom différents).
+      const key = [state.amount, state.method.id, $("#donor-name").value.trim(), $("#anon").checked, $("#donor-msg").value.trim()].join("|");
+      if (key !== state.refKey) { state.refKey = key; state.ref = newRef(); }
+      renderInstructions();
+    }
     $$("[data-step]").forEach((p) => (p.hidden = +p.dataset.step !== n));
     $$("[data-step-dot]").forEach((d) => {
       const k = +d.dataset.stepDot;
@@ -238,11 +331,10 @@
     if (Math.abs(scrollY - top) > 200) scrollTo({ top, behavior: "smooth" });
   }
   document.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-next],[data-prev],[data-copy],[data-share],[data-switch]");
+    const t = e.target.closest("[data-next],[data-prev],[data-copy],[data-share]");
     if (!t) return;
     if (t.dataset.next) go(+t.dataset.next);
     else if (t.dataset.prev) go(+t.dataset.prev);
-    else if (t.dataset.switch) { selectMethod(t.dataset.switch); go(3); }
     else if (t.dataset.copy !== undefined) {
       try { await navigator.clipboard.writeText(t.dataset.copy); } catch { fallbackCopy(t.dataset.copy); }
       t.textContent = "Copié ✓"; t.classList.add("ok");
@@ -256,8 +348,8 @@
 
   async function share() {
     const data = {
-      title: "Cagnotte · Équipe Multimédia Bethesda Bè",
-      text: "Soutenons l'équipe multimédia de la Paroisse Bethesda Bè 🎥🙏",
+      title: "Faire un don · Équipe Multimédia Bethesda Bè",
+      text: "Soutenons l'équipe multimédia de la Paroisse Bethesda Bè par un don 🎥🙏",
       url: location.href.split("#")[0],
     };
     if (navigator.share) { try { await navigator.share(data); } catch {} return; }
@@ -265,10 +357,10 @@
     catch { window.open(`https://wa.me/?text=${encodeURIComponent(data.text + " " + data.url)}`, "_blank"); }
   }
   let toastT;
-  function toast(msg) {
+  function toast(msg, ms = 2600) {
     const el = $("#toast");
     el.textContent = msg; el.classList.add("show");
-    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2600);
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), ms);
   }
 
   /* ---------- Animations au défilement ---------- */
@@ -282,5 +374,4 @@
   new IntersectionObserver(([en]) => fab.classList.toggle("hide", en.isIntersecting), { threshold: 0.1 }).observe($("#don"));
 
   $("#year").textContent = new Date().getFullYear();
-  renderProgress();
 })();
