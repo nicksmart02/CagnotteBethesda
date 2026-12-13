@@ -371,7 +371,13 @@
 
   // Cache le bouton flottant quand la section don est visible
   const fab = $(".fab");
-  new IntersectionObserver(([en]) => fab.classList.toggle("hide", en.isIntersecting), { threshold: 0.1 }).observe($("#don"));
+  // … et quand le pied de page est visible (pour ne rien cacher).
+  const fabHiders = new Map();
+  const fabIO = new IntersectionObserver((entries) => {
+    entries.forEach((en) => fabHiders.set(en.target, en.isIntersecting));
+    fab.classList.toggle("hide", [...fabHiders.values()].some(Boolean));
+  }, { threshold: 0.05 });
+  [$("#don"), $(".footer")].forEach((el) => fabIO.observe(el));
 
   $("#year").textContent = new Date().getFullYear();
 })();
